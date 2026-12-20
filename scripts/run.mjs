@@ -13,6 +13,7 @@ const BASE = args.url || 'https://gym-fit.nada3tia-1100.workers.dev/';
 const OUT = args.out || 'out';
 const LABEL = args.label || 'unknown';
 const USE_ADB = !!args.adb;
+const PIN = process.env.GYM_PIN || '1234';
 const ENDPOINT = args.endpoint || 'http://127.0.0.1:9222';
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -158,11 +159,12 @@ async function main() {
 
   await step('login-as-owner', async () => {
     await ev(`
+      const PINV='${PIN}';
       const btn=[...document.querySelectorAll('.lg-u')].find(b=>b.textContent.includes('إسلام طارق'));
       if(!btn) throw new Error('owner user button not found: '+[...document.querySelectorAll('.lg-u')].map(b=>b.textContent.trim()).join(' | '));
       btn.click();
       await new Promise(r=>setTimeout(r,250));
-      const pin=document.querySelector('#lgPin'); pin.value='1234';
+      const pin=document.querySelector('#lgPin'); pin.value=PINV;
       document.querySelector('#lgGo').click();
       return true;
     `);

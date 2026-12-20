@@ -18,6 +18,8 @@ jobs:
           Get-Item "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" | Select-Object FullName, Length
           (Get-Item "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe").VersionInfo.ProductVersion
       - name: run tour
+        env:
+          GYM_PIN: ${{ secrets.GYM_PIN }}
         shell: pwsh
         run: |
           node scripts/win.mjs 2>&1 | Tee-Object -FilePath out-win.log
