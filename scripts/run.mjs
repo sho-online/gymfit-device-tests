@@ -18,7 +18,7 @@ const ENDPOINT = args.endpoint || 'http://127.0.0.1:9222';
 const VIEWPORT = args.viewport || '';   // "1440x900" -> emulation override (desktop only)
 fs.mkdirSync(OUT, { recursive: true });
 
-const R = { label: LABEL, base: BASE, startedAt: new Date().toISOString(), steps: [], consoleErrors: [], exceptions: [], logEntries: [], shots: [], measures: {} };
+const R = { label: LABEL, base: BASE, startedAt: new Date().toISOString(), steps: [], consoleErrors: [], exceptions: [], logEntries: [], shots: [], measures: {}, meta: {} };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const save = () => fs.writeFileSync(path.join(OUT, 'results-' + LABEL + '.json'), JSON.stringify(R, null, 2));
 
