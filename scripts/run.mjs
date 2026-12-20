@@ -15,7 +15,8 @@ const LABEL = args.label || 'unknown';
 const USE_ADB = !!args.adb;
 const PIN = process.env.GYM_PIN || '1234';
 const ENDPOINT = args.endpoint || 'http://127.0.0.1:9222';
-const VIEWPORT = args.viewport || '';   // "1440x900" -> emulation override (desktop only)
+const VIEWPORT = args.viewport || '';
+const NO_POPUP = !!args['no-popup'];   // "1440x900" -> emulation override (desktop only)
 fs.mkdirSync(OUT, { recursive: true });
 
 const R = { label: LABEL, base: BASE, startedAt: new Date().toISOString(), steps: [], consoleErrors: [], exceptions: [], logEntries: [], shots: [], measures: {}, meta: {} };
@@ -112,7 +113,7 @@ async function main() {
     throw new Error('timeout waiting for ' + (label || cond) + (last ? ' :: ' + last : ''));
   }
   async function shot(name) {
-    const png = await cdp.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
+    const png = await cdp.sendT('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false }, 20000);
     fs.writeFileSync(path.join(OUT, name), Buffer.from(png.data, 'base64'));
     R.shots.push({ file: name });
     if (USE_ADB) {
@@ -136,6 +137,14 @@ async function main() {
     await step(name, async () => { await sleep(waitMs === undefined ? 600 : waitMs); await shot(file); await measure(file); return file; });
   }
   async function popupShot(file) {
+    if (NO_POPUP) {
+      try {
+        const l = await CDP.list(ENDPOINT);
+        const o = l.filter(t => t.type === 'page' && t.id !== main.id && !/devtools/.test(t.url || ''));
+        for (const t of o) { try { await fetch(ENDPOINT + '/json/close/' + t.id); } catch (e) {} }
+      } catch (e) {}
+      return 'popup screenshot skipped on this platform (native print dialog blocks it)';
+    }
     const list = await CDP.list(ENDPOINT);
     const other = list.filter(t => t.type === 'page' && t.id !== main.id && !/devtools/.test(t.url || ''));
     if (!other.length) return 'no popup target';
@@ -143,7 +152,7 @@ async function main() {
     await c2.ready();
     await c2.send('Page.enable');
     await sleep(900);
-    const png = await c2.send('Page.captureScreenshot', { format: 'png' });
+    const png = await c2.sendT('Page.captureScreenshot', { format: 'png' }, 20000);
     fs.writeFileSync(path.join(OUT, file), Buffer.from(png.data, 'base64'));
     R.shots.push({ file });
     c2.close();

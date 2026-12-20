@@ -45,5 +45,11 @@ export class CDP {
       this.ws.send(JSON.stringify({ id, method, params }));
     });
   }
+  sendT(method, params = {}, ms = 20000) {
+    return Promise.race([
+      this.send(method, params),
+      new Promise((res, rej) => setTimeout(() => rej(new Error('cdp timeout: ' + method)), ms))
+    ]);
+  }
   close() { try { this.ws.close(); } catch (e) {} }
 }
