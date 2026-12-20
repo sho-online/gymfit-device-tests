@@ -257,6 +257,10 @@ async function main() {
   await stepShot('shot-09-pos-after-sale', '09-pos-after-sale.png', 1200);
 
   await step('pos-subscribe-modal', async () => {
+    await ev("const q=document.querySelector('#posSearch'); q.value='GYM-'; q.dispatchEvent(new Event('input',{bubbles:true})); return 1");
+    await waitFor("document.querySelector('[data-pick]')", 10000, 'search results again');
+    await ev("document.querySelector('[data-pick]').click(); return 1");
+    await sleep(700);
     await ev("document.querySelector('[data-pkg=\"pk_month\"]').click(); return 1");
     await waitFor("document.querySelector('#sGo')", 8000, 'subscribe modal');
     await sleep(600);
