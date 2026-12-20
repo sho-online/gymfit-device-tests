@@ -39,10 +39,10 @@ async function tryLaunch(headless) {
 }
 
 let proc;
-try { proc = await tryLaunch(false); }
-catch (e) { proc = await tryLaunch(true); }
+try { proc = await tryLaunch(true); }
+catch (e) { proc = await tryLaunch(false); }
 console.log('ready');
 const { spawnSync } = await import('node:child_process');
-const r = spawnSync(process.execPath, ['scripts/run.mjs', '--url=https://gym-fit.nada3tia-1100.workers.dev/', '--out=out', '--label=windows', '--viewport=1440x900', '--no-popup'], { stdio: 'inherit' });
+const r = spawnSync(process.execPath, ['scripts/run.mjs', '--url=https://gym-fit.nada3tia-1100.workers.dev/', '--out=out', '--label=windows', '--no-popup'], { stdio: 'inherit' });
 try { proc.kill(); } catch (e) {}
 process.exit(r.status === null ? 1 : r.status);
