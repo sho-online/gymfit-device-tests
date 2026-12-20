@@ -1,0 +1,36 @@
+name: gymfit-windows
+on:
+  workflow_dispatch:
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: install
+        run: npm install --no-audit --no-fund
+      - name: edge present?
+        shell: pwsh
+        run: |
+          Get-Item "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" | Select-Object FullName, Length
+          (Get-Item "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe").VersionInfo.ProductVersion
+      - name: run tour
+        shell: pwsh
+        run: |
+          node scripts/win.mjs 2>&1 | Tee-Object -FilePath out-win.log
+          exit $LASTEXITCODE
+      - name: collect
+        if: always()
+        shell: pwsh
+        run: |
+          if (Test-Path out-win.log) { Copy-Item out-win.log out\win.log -ErrorAction SilentlyContinue }
+          Get-ChildItem out | Select-Object Name, Length
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-shots
+          path: out/
+          if-no-files-found: warn
